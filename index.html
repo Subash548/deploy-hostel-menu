@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HostelFresh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --card: #131720;
+    --card2: #1a1f2e;
+    --border: rgba(255,255,255,0.07);
+    --border-bright: rgba(6,182,212,0.35);
+    --primary: #3b82f6;
+    --accent: #06b6d4;
+    --glow: rgba(6,182,212,0.4);
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    min-height:100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(59,130,246,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 110%, rgba(6,182,212,0.06) 0%, transparent 60%);
+  }
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:rgba(100,116,139,0.3);border-radius:99px}
+
+  /* ── Layout ── */
+  #app{min-height:100vh;display:flex;flex-direction:column}
+  .page{display:none;flex-direction:column;min-height:100vh;animation:fadeIn 0.3s ease}
+  .page.active{display:flex}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── Glass ── */
+  .glass{
+    background:rgba(19,23,32,0.7);
+    backdrop-filter:blur(20px);
+    border:1px solid var(--border);
+    box-shadow:0 8px 32px rgba(0,0,0,0.3);
+  }
+  .glass-nav{
+    background:rgba(13,15,20,0.8);
+    backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border);
+  }
+
+  /* ── Typography ── */
+  .font-head{font-family:var(--font-head)}
+  .text-glow{text-shadow:0 0 20px var(--glow)}
+  .grad{background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+  /* ── Buttons ── */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:10px 20px;border-radius:12px;font-family:var(--font-body);
+    font-weight:600;font-size:14px;cursor:pointer;border:none;
+    transition:all 0.2s ease;outline:none;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,var(--primary),var(--accent));
+    color:#fff;box-shadow:0 4px 20px rgba(6,182,212,0.25);
+  }
+  .btn-primary:hover{opacity:0.9;transform:translateY(-1px);box-shadow:0 6px 28px rgba(6,182,212,0.35)}
+  .btn-ghost{background:rgba(255,255,255,0.05);color:var(--muted);border:1px solid var(--border)}
+  .btn-ghost:hover{background:rgba(255,255,255,0.08);color:var(--text)}
+  .btn-danger{background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.25)}
+  .btn-danger:hover{background:rgba(239,68,68,0.25)}
+  .btn-full{width:100%;padding:14px 20px;font-size:16px;border-radius:14px}
+
+  /* ── Inputs ── */
+  .input{
+    width:100%;padding:13px 16px;
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--border);
+    border-radius:12px;color:var(--text);
+    font-family:var(--font-body);font-size:15px;
+    outline:none;transition:all 0.2s;
+  }
+  .input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(6,182,212,0.1)}
+  .input::placeholder{color:var(--muted)}
+  select.input{appearance:none;cursor:pointer;color-scheme:dark}
+  label.lbl{display:block;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+
+  /* ── Nav ── */
+  nav{position:sticky;top:0;z-index:100;padding:16px 24px}
+  .nav-inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+  .logo{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-size:22px;font-weight:800;color:#fff;cursor:pointer;text-decoration:none}
+  .logo-icon{color:var(--accent);animation:float 6s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .nav-btns{display:flex;gap:10px;align-items:center}
+
+  /* ── Alert ── */
+  .alert{display:flex;align-items:center;gap:10px;padding:13px 16px;border-radius:12px;font-size:14px;margin-bottom:16px}
+  .alert-error{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#f87171}
+  .alert-success{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);color:#4ade80}
+  .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .dot-red{background:#ef4444}
+  .dot-green{background:#22c55e}
+
+  /* ── Cards ── */
+  .card{background:var(--card2);border:1px solid var(--border);border-radius:18px;padding:24px}
+  .card-hover{transition:all 0.2s}
+  .card-hover:hover{border-color:rgba(100,116,139,0.4);background:rgba(30,35,50,0.8)}
+
+  /* ── Tabs ── */
+  .tabs{display:flex;gap:8px;padding:4px;background:rgba(255,255,255,0.04);border-radius:14px;border:1px solid var(--border);width:fit-content}
+  .tab{padding:9px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:var(--font-body);transition:all 0.2s;color:var(--muted);background:transparent}
+  .tab.active{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;box-shadow:0 2px 12px rgba(6,182,212,0.3)}
+  .tab:not(.active):hover{color:var(--text);background:rgba(255,255,255,0.05)}
+
+  /* ── Meal Cards ── */
+  .meal-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .meal-card{
+    background:rgba(26,31,46,0.6);border:1px solid var(--border);
+    border-radius:16px;padding:20px;transition:all 0.3s;
+  }
+  .meal-card.now{
+    border-color:var(--accent);
+    box-shadow:0 0 20px rgba(6,182,212,0.15);
+    transform:translateY(-2px);
+    background:rgba(6,182,212,0.06);
+  }
+  .meal-card:not(.now):hover{border-color:rgba(100,116,139,0.4)}
+  .meal-title{font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .live-badge{font-size:9px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--accent);color:#0d0f14;letter-spacing:0.1em;animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+  .meal-items{color:#94a3b8;font-size:14px;line-height:1.6}
+
+  /* ── Week view ── */
+  .week-day{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:all 0.2s}
+  .week-day.today{border-color:var(--accent);box-shadow:0 0 24px rgba(6,182,212,0.12)}
+  .week-day-head{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02)}
+  .week-day.today .week-day-head{background:linear-gradient(90deg,rgba(59,130,246,0.12),transparent)}
+  .week-day-body{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:600px){.week-day-body{grid-template-columns:1fr}}
+  .week-item{display:flex;gap:12px;align-items:flex-start}
+  .week-icon{min-width:48px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;font-size:18px;gap:2px}
+  .week-icon-lbl{font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent)}
+  .week-item-text{font-size:14px;color:#cbd5e1;line-height:1.5;padding-top:6px}
+  .week-item-time{font-size:11px;color:var(--muted);margin-top:4px}
+
+  /* ── Feedback form ── */
+  .star-row{display:flex;gap:8px;margin-top:4px}
+  .star-btn{width:44px;height:44px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,0.04);cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+  .star-btn.lit{border-color:rgba(234,179,8,0.4);background:rgba(234,179,8,0.08);color:#facc15}
+  .star-btn:not(.lit){color:var(--muted)}
+
+  /* ── Admin table ── */
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:16px;background:rgba(13,15,20,0.5)}
+  table{width:100%;border-collapse:collapse}
+  thead{background:rgba(255,255,255,0.03)}
+  th{padding:14px 16px;text-align:left;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  td{padding:14px 16px;font-size:14px;border-top:1px solid var(--border);vertical-align:middle}
+  tr:hover td{background:rgba(255,255,255,0.02)}
+  .meal-badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.25);color:#93c5fd}
+
+  /* ── Admin menu cards ── */
+  .menu-entry{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:all 0.2s;position:relative}
+  .menu-entry:hover{border-color:rgba(100,116,139,0.4)}
+  .menu-entry-head{padding:16px 20px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02);display:flex;justify-content:space-between;align-items:center}
+  .menu-entry-body{padding:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:700px){.menu-entry-body{grid-template-columns:1fr 1fr}}
+  .menu-cell{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:12px}
+  .menu-cell-lbl{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .action-row{display:flex;gap:6px;opacity:0;transition:opacity 0.2s}
+  .menu-entry:hover .action-row{opacity:1}
+  .icon-btn{width:34px;height:34px;border:1px solid var(--border);border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all 0.15s}
+  .icon-btn:hover{color:var(--accent);background:rgba(6,182,212,0.1);border-color:var(--border-bright)}
+  .icon-btn.del:hover{color:#ef4444;background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3)}
+
+  /* ── Spinner ── */
+  .spin{display:inline-block;width:28px;height:28px;border:3px solid rgba(6,182,212,0.2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ── Avatar ── */
+  .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;flex-shrink:0;border:2px solid rgba(255,255,255,0.1)}
+  .avatar-admin{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+
+  /* ── Bottom mobile nav ── */
+  .mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(13,15,20,0.92);backdrop-filter:blur(16px);border-top:1px solid var(--border);padding:8px 0 12px}
+  @media(max-width:768px){.mobile-nav{display:flex;justify-content:space-around}.desktop-nav-tabs{display:none!important}}
+  .mobile-nav-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 16px;border:none;background:transparent;cursor:pointer;color:var(--muted);font-family:var(--font-body);transition:all 0.2s}
+  .mobile-nav-btn.active{color:var(--accent)}
+  .mobile-nav-btn svg{transition:transform 0.2s}
+  .mobile-nav-btn.active svg{transform:translateY(-2px)}
+  .mobile-nav-lbl{font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase}
+  .pb-safe{padding-bottom:80px}
+
+  /* ── Section bar ── */
+  .section-bar{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+  .section-accent{width:4px;height:28px;border-radius:99px;background:linear-gradient(180deg,var(--primary),var(--accent));flex-shrink:0}
+
+  /* ── Misc ── */
+  .center{display:flex;align-items:center;justify-content:center}
+  .empty{text-align:center;padding:60px 20px;color:var(--muted);font-size:16px}
+  .loading{padding:60px;display:flex;align-items:center;justify-content:center}
+  footer{border-top:1px solid var(--border);padding:24px;text-align:center;color:var(--muted);font-size:13px;margin-top:auto}
+  .max-w{max-width:1100px;margin:0 auto;width:100%}
+  .form-group{margin-bottom:16px}
+  .section-title{font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--text)}
+  .date-chip{display:inline-flex;align-items:center;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,0.05);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--accent);letter-spacing:0.05em;margin-bottom:16px}
+  .today-badge{font-size:10px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--accent);color:#0d0f14;letter-spacing:0.08em;animation:pulse 2s ease-in-out infinite}
+
+  /* ── Toggle login type ── */
+  .type-toggle{display:flex;background:rgba(255,255,255,0.04);padding:4px;border-radius:12px;border:1px solid var(--border);margin-bottom:24px}
+  .type-btn{flex:1;padding:10px;border:none;border-radius:9px;font-family:var(--font-body);font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;color:var(--muted);background:transparent}
+  .type-btn.active-student{background:var(--primary);color:#fff;box-shadow:0 2px 12px rgba(59,130,246,0.3)}
+  .type-btn.active-admin{background:var(--accent);color:#0d0f14;box-shadow:0 2px 12px rgba(6,182,212,0.3)}
+
+  /* ── Form panel ── */
+  .form-panel{max-width:460px;width:100%;margin:auto;padding:20px}
+  .auth-card{padding:36px;border-radius:24px}
+
+  /* ── CTA block ── */
+  .cta-block{border-radius:20px;padding:40px;position:relative;overflow:hidden;margin-top:40px}
+  .cta-block::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(59,130,246,0.08),transparent);pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ════════════════════════════════════════════
+       PAGE: HOME
+  ════════════════════════════════════════════ -->
+  <div id="page-home" class="page active">
+    <nav class="glass-nav">
+      <div class="nav-inner">
+        <a class="logo" onclick="goHome()">
+          <i data-lucide="utensils" class="logo-icon" style="width:24px;height:24px"></i>
+          <span class="text-glow">HostelFresh</span>
+        </a>
+        <div class="nav-btns">
+          <button class="btn btn-ghost" onclick="showPage('page-login')">Login</button>
+          <button class="btn btn-primary" onclick="showPage('page-register')">Register</button>
+        </div>
+      </div>
+    </nav>
+
+    <main style="flex:1;padding:40px 24px">
+      <div class="max-w">
+        <div class="date-chip" id="home-date">—</div>
+        <h1 class="font-head" style="font-size:clamp(2.4rem,5vw,3.8rem);font-weight:800;line-height:1.1;margin-bottom:12px">
+          Today's Menu<br><span class="grad">Served Fresh.</span>
+        </h1>
+        <p style="color:var(--muted);font-size:17px;max-width:480px;margin-bottom:40px;line-height:1.6">
+          Check out what's being served today in the mess. Designed to keep you energized.
+        </p>
+
+        <div id="home-error" class="alert alert-error" style="display:none;max-width:600px">
+          <span class="dot dot-red"></span>
+          <span id="home-error-msg">Could not load menu.</span>
+        </div>
+
+        <div id="home-loading" class="loading"><div class="spin"></div></div>
+        <div id="home-menu" class="meal-grid" style="display:none;max-width:900px"></div>
+        <div id="home-empty" style="display:none;color:var(--muted);padding:40px 0">Menu not available for today yet.</div>
+
+        <div class="glass cta-block" style="max-width:640px;margin-top:48px">
+          <h3 class="font-head" style="font-size:24px;font-weight:700;margin-bottom:8px">Have Feedback?</h3>
+          <p style="color:var(--muted);line-height:1.6;margin-bottom:20px">We're constantly improving. Share your thoughts about the food.</p>
+          <button class="btn btn-primary" onclick="showPage('page-login')">
+            Submit Feedback
+            <i data-lucide="arrow-right" style="width:16px;height:16px"></i>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <footer>© <span id="home-year"></span> HostelFresh. Premium Dining Experience.</footer>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       PAGE: LOGIN
+  ════════════════════════════════════════════ -->
+  <div id="page-login" class="page" style="background:var(--bg);align-items:center;justify-content:center;padding:40px 16px">
+    <div class="form-panel">
+      <div style="text-align:center;margin-bottom:28px">
+        <a class="logo" style="justify-content:center;margin-bottom:0" onclick="goHome()">
+          <i data-lucide="utensils" style="width:28px;height:28px;color:var(--accent)"></i>
+          <span class="text-glow">HostelFresh</span>
+        </a>
+      </div>
+      <div class="glass auth-card">
+        <div style="text-align:center;margin-bottom:24px">
+          <h2 class="font-head" style="font-size:28px;font-weight:800;margin-bottom:4px" id="login-title">Student Login</h2>
+          <p style="color:var(--muted);font-size:14px">Enter your credentials to access your account.</p>
+        </div>
+        <div class="type-toggle">
+          <button class="type-btn active-student" id="type-student" onclick="setLoginType('student')">Student</button>
+          <button class="type-btn" id="type-admin" onclick="setLoginType('admin')">Admin</button>
+        </div>
+        <div id="login-error" class="alert alert-error" style="display:none">
+          <span class="dot dot-red"></span><span id="login-error-msg"></span>
+        </div>
+        <div class="form-group">
+          <label class="lbl">Email Address</label>
+          <input class="input" type="email" id="login-email" placeholder="student@example.com" />
+        </div>
+        <div class="form-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <label class="lbl" style="margin:0">Password</label>
+          </div>
+          <input class="input" type="password" id="login-pass" placeholder="••••••••" />
+        </div>
+        <button class="btn btn-primary btn-full" style="margin-top:8px" id="login-submit" onclick="doLogin()">Sign In</button>
+        <p style="text-align:center;color:var(--muted);margin-top:20px;font-size:14px">
+          Don't have an account?
+          <a onclick="showPage('page-register')" style="color:var(--accent);font-weight:700;cursor:pointer;margin-left:4px">Sign up</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       PAGE: REGISTER
+  ════════════════════════════════════════════ -->
+  <div id="page-register" class="page" style="background:var(--bg);align-items:center;justify-content:center;padding:40px 16px">
+    <div class="form-panel">
+      <div style="text-align:center;margin-bottom:28px">
+        <a class="logo" style="justify-content:center;margin-bottom:0" onclick="goHome()">
+          <i data-lucide="utensils" style="width:28px;height:28px;color:var(--accent)"></i>
+          <span class="text-glow">HostelFresh</span>
+        </a>
+      </div>
+      <div class="glass auth-card">
+        <div style="text-align:center;margin-bottom:24px">
+          <h2 class="font-head" style="font-size:28px;font-weight:800;margin-bottom:4px">Create Account</h2>
+          <p style="color:var(--muted);font-size:14px">Join HostelFresh to view your daily menus.</p>
+        </div>
+        <div id="reg-error" class="alert alert-error" style="display:none">
+          <span class="dot dot-red"></span><span id="reg-error-msg"></span>
+        </div>
+        <div class="form-group">
+          <label class="lbl">Full Name</label>
+          <input class="input" type="text" id="reg-name" placeholder="John Doe" />
+        </div>
+        <div class="form-group">
+          <label class="lbl">Hostel Ref ID</label>
+          <input class="input" type="text" id="reg-hostel" placeholder="e.g. MH-101" />
+        </div>
+        <div class="form-group">
+          <label class="lbl">Email Address</label>
+          <input class="input" type="email" id="reg-email" placeholder="student@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="lbl">Password</label>
+          <input class="input" type="password" id="reg-pass" placeholder="Create a strong password" />
+        </div>
+        <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="doRegister()">Create Account</button>
+        <p style="text-align:center;color:var(--muted);margin-top:20px;font-size:14px">
+          Already have an account?
+          <a onclick="showPage('page-login')" style="color:var(--accent);font-weight:700;cursor:pointer;margin-left:4px">Log in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       PAGE: STUDENT DASHBOARD
+  ════════════════════════════════════════════ -->
+  <div id="page-student" class="page" style="padding:0">
+    <nav class="glass-nav">
+      <div class="nav-inner">
+        <div class="logo" style="cursor:default">
+          <i data-lucide="utensils" class="logo-icon" style="width:22px;height:22px;color:var(--accent)"></i>
+          <span class="text-glow">HostelFresh</span>
+        </div>
+        <div class="nav-btns">
+          <button class="btn btn-ghost" onclick="goHome()" title="Home" style="padding:9px;width:38px;height:38px">
+            <i data-lucide="home" style="width:16px;height:16px"></i>
+          </button>
+          <div style="text-align:right;display:none" id="s-userinfo" class="hidden-mobile">
+            <div style="font-size:13px;font-weight:700" id="s-name"></div>
+            <div style="font-size:11px;color:var(--accent)">Student</div>
+          </div>
+          <div class="avatar" id="s-avatar"></div>
+          <button class="btn btn-ghost" onclick="doLogout()" title="Logout" style="padding:9px;width:38px;height:38px">
+            <i data-lucide="log-out" style="width:16px;height:16px"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div style="padding:24px;max-width:1100px;margin:0 auto;width:100%" class="pb-safe">
+      <!-- Desktop tabs -->
+      <div class="tabs desktop-nav-tabs" id="s-tabs" style="margin-bottom:28px">
+        <button class="tab active" onclick="sSetView('today',this)">Today's Menu</button>
+        <button class="tab" onclick="sSetView('week',this)">Upcoming Menu</button>
+        <button class="tab" onclick="sSetView('feedback',this)">Give Feedback</button>
+      </div>
+
+      <!-- TODAY VIEW -->
+      <div id="s-today" class="s-view">
+        <div class="glass" style="border-radius:20px;padding:28px">
+          <div class="section-bar">
+            <div class="section-accent"></div>
+            <h2 class="section-title" id="s-today-title">Today's Menu</h2>
+          </div>
+          <div id="s-today-loading" class="loading"><div class="spin"></div></div>
+          <div id="s-today-grid" class="meal-grid" style="display:none"></div>
+          <div id="s-today-empty" class="empty" style="display:none">No menu available for today.</div>
+        </div>
+      </div>
+
+      <!-- WEEK VIEW -->
+      <div id="s-week" class="s-view" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="section-accent"></div>
+            <h2 class="section-title">Upcoming Schedule</h2>
+          </div>
+          <span class="date-chip" id="s-week-month">—</span>
+        </div>
+        <div id="s-week-loading" class="loading"><div class="spin"></div></div>
+        <div id="s-week-list" style="display:flex;flex-direction:column;gap:16px"></div>
+        <div id="s-week-empty" class="empty" style="display:none">No upcoming menu data available.</div>
+      </div>
+
+      <!-- FEEDBACK VIEW -->
+      <div id="s-feedback" class="s-view" style="display:none">
+        <div class="glass" style="border-radius:20px;padding:28px;max-width:580px">
+          <div class="section-bar">
+            <i data-lucide="message-square" style="width:22px;height:22px;color:var(--accent)"></i>
+            <h2 class="section-title">Share Your Thoughts</h2>
+          </div>
+          <div id="s-fb-msg" style="display:none" class="alert"></div>
+          <div class="form-group">
+            <label class="lbl">Meal Type</label>
+            <select class="input" id="s-fb-meal">
+              <option>Breakfast</option><option>Lunch</option><option>Snacks</option><option>Dinner</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="lbl">Rating</label>
+            <div class="star-row" id="s-stars"></div>
+          </div>
+          <div class="form-group">
+            <label class="lbl">Comments (Optional)</label>
+            <textarea class="input" id="s-fb-comment" rows="4" placeholder="Tell us what you loved or what needs improvement..." style="resize:none;line-height:1.6"></textarea>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="submitFeedback()">Submit Feedback</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile bottom nav -->
+    <div class="mobile-nav">
+      <button class="mobile-nav-btn active" id="mn-today" onclick="sSetView('today',null,'today')">
+        <i data-lucide="utensils" style="width:20px;height:20px"></i>
+        <span class="mobile-nav-lbl">Today</span>
+      </button>
+      <button class="mobile-nav-btn" id="mn-week" onclick="sSetView('week',null,'week')">
+        <i data-lucide="calendar" style="width:20px;height:20px"></i>
+        <span class="mobile-nav-lbl">Upcoming</span>
+      </button>
+      <button class="mobile-nav-btn" id="mn-feedback" onclick="sSetView('feedback',null,'feedback')">
+        <i data-lucide="message-square" style="width:20px;height:20px"></i>
+        <span class="mobile-nav-lbl">Feedback</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       PAGE: ADMIN DASHBOARD
+  ════════════════════════════════════════════ -->
+  <div id="page-admin" class="page" style="padding:0">
+    <nav class="glass-nav">
+      <div class="nav-inner">
+        <div class="logo" style="cursor:default">
+          <i data-lucide="settings" style="width:22px;height:22px;color:var(--accent);animation:spin 4s linear infinite"></i>
+          <span class="text-glow">HostelFresh Admin</span>
+        </div>
+        <div class="nav-btns">
+          <button class="btn btn-ghost" onclick="goHome()" title="Home" style="padding:9px;width:38px;height:38px">
+            <i data-lucide="home" style="width:16px;height:16px"></i>
+          </button>
+          <div style="text-align:right;display:none" id="a-userinfo">
+            <div style="font-size:13px;font-weight:700">Administrator</div>
+            <div style="font-size:11px;color:var(--success);display:flex;align-items:center;gap:4px;justify-content:flex-end">
+              <span style="width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulse 2s infinite;display:inline-block"></span>Online
+            </div>
+          </div>
+          <div class="avatar avatar-admin">A</div>
+          <button class="btn btn-ghost" onclick="doLogout()" title="Logout" style="padding:9px;width:38px;height:38px">
+            <i data-lucide="log-out" style="width:16px;height:16px"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div style="padding:24px;max-width:1100px;margin:0 auto;width:100%">
+      <div class="tabs" style="margin-bottom:28px">
+        <button class="tab active" onclick="aSetView('menu',this)">Manage Menus</button>
+        <button class="tab" onclick="aSetView('feedback',this)">View Feedback</button>
+      </div>
+
+      <!-- ADMIN MENU VIEW -->
+      <div id="a-menu" class="a-view">
+        <div style="display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start" id="a-menu-grid">
+          <!-- Form -->
+          <div class="glass" style="border-radius:20px;padding:28px;position:sticky;top:80px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+              <i data-lucide="plus" style="width:18px;height:18px;color:var(--primary)"></i>
+              <h3 class="section-title">Add / Update Menu</h3>
+            </div>
+            <div id="a-form-msg" class="alert alert-success" style="display:none">
+              <span class="dot dot-green"></span><span id="a-form-msg-text"></span>
+            </div>
+            <input type="hidden" id="a-edit-id" value="" />
+            <div class="form-group">
+              <label class="lbl">Date</label>
+              <input class="input" type="date" id="a-day" style="color-scheme:dark" />
+            </div>
+            <div class="form-group">
+              <label class="lbl">Breakfast</label>
+              <input class="input" type="text" id="a-breakfast" placeholder="e.g. Idli, Sambar" />
+            </div>
+            <div class="form-group">
+              <label class="lbl">Lunch</label>
+              <input class="input" type="text" id="a-lunch" placeholder="e.g. Rice, Dal" />
+            </div>
+            <div class="form-group">
+              <label class="lbl">Snacks</label>
+              <input class="input" type="text" id="a-snacks" placeholder="e.g. Tea, Samosa" />
+            </div>
+            <div class="form-group">
+              <label class="lbl">Dinner</label>
+              <input class="input" type="text" id="a-dinner" placeholder="e.g. Roti, Paneer" />
+            </div>
+            <button class="btn btn-primary btn-full" style="gap:8px" onclick="saveMenu()">
+              <i data-lucide="plus" style="width:16px;height:16px"></i> Save Menu
+            </button>
+          </div>
+
+          <!-- Entries -->
+          <div>
+            <div id="a-menu-loading" class="loading"><div class="spin"></div></div>
+            <div id="a-menu-list" style="display:flex;flex-direction:column;gap:16px"></div>
+            <div id="a-menu-empty" class="empty" style="display:none">No menus yet. Add one!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN FEEDBACK VIEW -->
+      <div id="a-feedback" class="a-view" style="display:none">
+        <div class="glass" style="border-radius:20px;padding:28px">
+          <div class="section-bar">
+            <i data-lucide="pie-chart" style="width:22px;height:22px;color:var(--accent)"></i>
+            <h2 class="section-title">Student Feedback Analytics</h2>
+          </div>
+          <div id="a-fb-loading" class="loading"><div class="spin"></div></div>
+          <div id="a-fb-error" class="alert alert-error" style="display:none">
+            <span class="dot dot-red"></span><span id="a-fb-error-msg"></span>
+          </div>
+          <div id="a-fb-empty" class="empty" style="display:none">No feedback received yet.</div>
+          <div id="a-fb-table" class="table-wrap" style="display:none">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Student</th><th>Meal</th><th>Rating</th><th>Comment</th>
+                </tr>
+              </thead>
+              <tbody id="a-fb-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA STORE  (in-memory, localStorage backed)
+// ══════════════════════════════════════════════
+const DB = {
+  users: [],
+  menus: [],
+  feedbacks: [],
+  nextUserId: 1,
+  nextMenuId: 1,
+  nextFbId: 1,
+  save() {
+    localStorage.setItem('hf_db', JSON.stringify({
+      users: this.users, menus: this.menus, feedbacks: this.feedbacks,
+      nextUserId: this.nextUserId, nextMenuId: this.nextMenuId, nextFbId: this.nextFbId
+    }));
+  },
+  load() {
+    const d = localStorage.getItem('hf_db');
+    if (d) {
+      const p = JSON.parse(d);
+      Object.assign(this, p);
+    } else {
+      // Seed admin
+      this.users = [{
+        id: 1, name: 'Admin', email: 'admin@hostel.com',
+        password: 'admin123', role: 'admin', hostel_id: 'ADMIN'
+      }];
+      this.nextUserId = 2;
+      // Seed some menus
+      const today = todayStr();
+      const days = [0,1,2,3,4,5,6].map(i => {
+        const d = new Date(); d.setDate(d.getDate()+i);
+        return d.toISOString().split('T')[0];
+      });
+      const meals = [
+        {b:'Idli, Sambar, Chutney',l:'Rice, Dal, Sabzi, Papad',s:'Tea, Biscuits, Banana',d:'Roti, Paneer Curry, Salad'},
+        {b:'Poha, Chai',l:'Jeera Rice, Rajma, Raita',s:'Samosa, Tea',d:'Paratha, Chole, Pickle'},
+        {b:'Upma, Coconut Chutney',l:'Rice, Sambhar, Poriyal',s:'Vada, Filter Coffee',d:'Chapati, Dal Makhani, Curd'},
+        {b:'Dosa, Chutney, Sambar',l:'Pulao, Kadai Veg, Buttermilk',s:'Murukku, Tea',d:'Fried Rice, Manchurian, Papad'},
+        {b:'Bread, Butter, Jam, Egg',l:'Rice, Fish Curry, Thoran',s:'Cake, Juice',d:'Naan, Butter Paneer, Soup'},
+        {b:'Idiyappam, Kurma',l:'Lemon Rice, Dal Fry, Appalam',s:'Mixture, Chai',d:'Chapati, Aloo Gobi, Kheer'},
+        {b:'Puri, Masala',l:'Rice, Avial, Papad',s:'Sweet Pongal, Coffee',d:'Roti, Mixed Veg, Ice Cream'},
+      ];
+      days.forEach((day,i)=>{
+        this.menus.push({id:this.nextMenuId++,day,breakfast:meals[i].b,lunch:meals[i].l,snacks:meals[i].s,dinner:meals[i].d});
+      });
+      this.save();
+    }
+  }
+};
+
+// ══════════════════════════════════════════════
+//  AUTH STATE
+// ══════════════════════════════════════════════
+let currentUser = null;
+let currentToken = null;
+let loginType = 'student';
+
+function loadAuth() {
+  const t = sessionStorage.getItem('hf_token');
+  const u = sessionStorage.getItem('hf_user');
+  if (t && u) { currentToken = t; currentUser = JSON.parse(u); }
+}
+function saveAuth(token, user) {
+  sessionStorage.setItem('hf_token', token);
+  sessionStorage.setItem('hf_user', JSON.stringify(user));
+  currentToken = token; currentUser = user;
+}
+function clearAuth() {
+  sessionStorage.removeItem('hf_token');
+  sessionStorage.removeItem('hf_user');
+  currentToken = null; currentUser = null;
+}
+
+// ══════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════
+function todayStr() {
+  const d = new Date();
+  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function getCurrentMeal() {
+  const h = new Date().getHours();
+  if (h<11) return 'breakfast';
+  if (h<15) return 'lunch';
+  if (h<18) return 'snacks';
+  return 'dinner';
+}
+function fmtDate(str,opts) {
+  const [y,m,d] = str.split('-');
+  return new Date(y,m-1,d).toLocaleDateString('en-US', opts||{});
+}
+function fakeToken(user) {
+  return btoa(JSON.stringify({id:user.id,role:user.role,exp:Date.now()+3600000}));
+}
+function stars(n, max=5) {
+  return '★'.repeat(n)+'☆'.repeat(max-n);
+}
+
+// ══════════════════════════════════════════════
+//  PAGE NAVIGATION
+// ══════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  lucide.createIcons();
+}
+function goHome() {
+  showPage('page-home');
+  loadHome();
+}
+
+// ══════════════════════════════════════════════
+//  HOME
+// ══════════════════════════════════════════════
+function loadHome() {
+  document.getElementById('home-date').textContent =
+    new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  document.getElementById('home-year').textContent = new Date().getFullYear();
+
+  const today = todayStr();
+  const menu = DB.menus.find(m=>m.day===today);
+
+  document.getElementById('home-loading').style.display='none';
+  document.getElementById('home-error').style.display='none';
+
+  if (!menu) {
+    document.getElementById('home-menu').style.display='none';
+    document.getElementById('home-empty').style.display='block';
+    return;
+  }
+  document.getElementById('home-empty').style.display='none';
+  document.getElementById('home-menu').style.display='grid';
+
+  const cur = getCurrentMeal();
+  const meals = [
+    {key:'breakfast',label:'Breakfast',icon:'🌅'},
+    {key:'lunch',label:'Lunch',icon:'☀️'},
+    {key:'snacks',label:'Snacks',icon:'☕'},
+    {key:'dinner',label:'Dinner',icon:'🌙'},
+  ];
+  document.getElementById('home-menu').innerHTML = meals.map(({key,label,icon})=>{
+    const active = cur===key;
+    return `<div class="meal-card${active?' now':''}">
+      <div class="meal-title" style="color:${active?'#fff':'#cbd5e1'}">
+        <span>${icon} ${label}</span>
+        ${active?'<span class="live-badge">LIVE</span>':''}
+      </div>
+      <div class="meal-items">${menu[key]||'Not available'}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════
+function setLoginType(type) {
+  loginType = type;
+  document.getElementById('login-title').textContent = type==='admin'?'Admin Login':'Student Login';
+  document.getElementById('type-student').className = 'type-btn'+(type==='student'?' active-student':'');
+  document.getElementById('type-admin').className = 'type-btn'+(type==='admin'?' active-admin':'');
+  document.getElementById('login-email').placeholder = type==='admin'?'admin@hostel.com':'student@example.com';
+  document.getElementById('login-error').style.display='none';
+}
+
+function showLoginError(msg) {
+  const el = document.getElementById('login-error');
+  document.getElementById('login-error-msg').textContent = msg;
+  el.style.display='flex';
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if (!email||!pass) { showLoginError('Please fill all fields.'); return; }
+
+  const user = DB.users.find(u=>u.email===email);
+  if (!user || user.password!==pass) { showLoginError('Invalid credentials'); return; }
+  if (user.role !== loginType) {
+    showLoginError(`Account found, but it is not a ${loginType} account.`); return;
+  }
+
+  const token = fakeToken(user);
+  saveAuth(token, {id:user.id,name:user.name,role:user.role});
+
+  if (user.role==='admin') { loadAdminDashboard(); showPage('page-admin'); }
+  else { loadStudentDashboard(); showPage('page-student'); }
+
+  document.getElementById('login-email').value='';
+  document.getElementById('login-pass').value='';
+  document.getElementById('login-error').style.display='none';
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const hostel_id = document.getElementById('reg-hostel').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+
+  const errEl = document.getElementById('reg-error');
+  const errMsg = document.getElementById('reg-error-msg');
+  errEl.style.display='none';
+
+  if (!name||!hostel_id||!email||!pass) { errMsg.textContent='All fields are required'; errEl.style.display='flex'; return; }
+  if (DB.users.find(u=>u.email===email)) { errMsg.textContent='Email already exists'; errEl.style.display='flex'; return; }
+
+  DB.users.push({id:DB.nextUserId++, name, email, password:pass, role:'student', hostel_id});
+  DB.save();
+
+  showPage('page-login');
+  setLoginType('student');
+  document.getElementById('reg-name').value='';
+  document.getElementById('reg-hostel').value='';
+  document.getElementById('reg-email').value='';
+  document.getElementById('reg-pass').value='';
+}
+
+function doLogout() {
+  clearAuth();
+  goHome();
+}
+
+// ══════════════════════════════════════════════
+//  STUDENT DASHBOARD
+// ══════════════════════════════════════════════
+let sRating = 5;
+
+function loadStudentDashboard() {
+  const user = currentUser;
+  document.getElementById('s-name').textContent = user?.name||'';
+  document.getElementById('s-avatar').textContent = (user?.name||'S').charAt(0).toUpperCase();
+  buildStars();
+  sSetView('today');
+}
+
+function buildStars() {
+  const row = document.getElementById('s-stars');
+  row.innerHTML = '';
+  for (let i=1;i<=5;i++) {
+    const btn = document.createElement('button');
+    btn.className = 'star-btn'+(i<=sRating?' lit':'');
+    btn.innerHTML = '★';
+    btn.onclick = ()=>{ sRating=i; buildStars(); };
+    row.appendChild(btn);
+  }
+}
+
+function sSetView(v, tabEl, mobileId) {
+  // Hide all views
+  document.querySelectorAll('.s-view').forEach(el=>el.style.display='none');
+  document.getElementById('s-'+v).style.display='block';
+
+  // Desktop tabs
+  if (tabEl) {
+    document.querySelectorAll('#s-tabs .tab').forEach(t=>t.classList.remove('active'));
+    tabEl.classList.add('active');
+  }
+  // Mobile nav
+  ['today','week','feedback'].forEach(id=>{
+    const el = document.getElementById('mn-'+id);
+    if (el) el.classList.toggle('active', id===v);
+  });
+
+  if (v==='today') loadStudentToday();
+  if (v==='week') loadStudentWeek();
+}
+
+function loadStudentToday() {
+  const today = todayStr();
+  const menu = DB.menus.find(m=>m.day===today);
+
+  document.getElementById('s-today-loading').style.display='none';
+  document.getElementById('s-today-title').textContent =
+    menu ? fmtDate(today,{weekday:'long'})+"'s Menu" : "Today's Menu";
+
+  if (!menu) {
+    document.getElementById('s-today-grid').style.display='none';
+    document.getElementById('s-today-empty').style.display='block';
+    return;
+  }
+  document.getElementById('s-today-empty').style.display='none';
+  document.getElementById('s-today-grid').style.display='grid';
+
+  const meals = [
+    {key:'breakfast',label:'Breakfast',icon:'🌅'},
+    {key:'lunch',label:'Lunch',icon:'☀️'},
+    {key:'snacks',label:'Snacks',icon:'☕'},
+    {key:'dinner',label:'Dinner',icon:'🌙'},
+  ];
+  document.getElementById('s-today-grid').innerHTML = meals.map(({key,label,icon})=>`
+    <div style="background:rgba(26,31,46,0.6);border:1px solid var(--border);border-radius:14px;padding:20px;transition:all 0.2s" class="card-hover">
+      <div style="font-family:var(--font-head);font-weight:700;font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px">
+        <span>${icon}</span><span>${label}</span>
+      </div>
+      <p style="color:#94a3b8;font-size:14px;line-height:1.6">${menu[key]||'Not specified'}</p>
+    </div>
+  `).join('');
+}
+
+function loadStudentWeek() {
+  document.getElementById('s-week-month').textContent =
+    new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'});
+
+  document.getElementById('s-week-loading').style.display='none';
+  const today = todayStr();
+  const upcoming = DB.menus.filter(m=>m.day>=today).sort((a,b)=>a.day.localeCompare(b.day));
+
+  const listEl = document.getElementById('s-week-list');
+  listEl.innerHTML = '';
+
+  if (!upcoming.length) {
+    document.getElementById('s-week-empty').style.display='block';
+    return;
+  }
+  document.getElementById('s-week-empty').style.display='none';
+
+  upcoming.forEach(m=>{
+    const isToday = m.day===today;
+    const dateStr = fmtDate(m.day,{weekday:'long'});
+    const shortDate = fmtDate(m.day,{day:'numeric',month:'short',year:'numeric'});
+    listEl.innerHTML += `
+      <div class="week-day${isToday?' today':''}">
+        <div class="week-day-head">
+          <div style="display:flex;align-items:baseline;gap:12px">
+            <span style="font-family:var(--font-head);font-size:18px;font-weight:700;${isToday?'color:#fff':'color:#e2e8f0'}">${dateStr}</span>
+            <span style="font-size:13px;color:var(--muted)">${shortDate}</span>
+          </div>
+          ${isToday?'<span class="today-badge">Today</span>':''}
+        </div>
+        <div class="week-day-body">
+          ${weekItemHTML('Breakfast',m.breakfast,'7:30 AM','🌅')}
+          ${weekItemHTML('Lunch',m.lunch,'12:30 PM','☀️')}
+          ${weekItemHTML('Snacks',m.snacks,'5:00 PM','☕')}
+          ${weekItemHTML('Dinner',m.dinner,'7:30 PM','🌙')}
+        </div>
+      </div>`;
+  });
+  listEl.style.display='flex';
+}
+
+function weekItemHTML(label, item, time, icon) {
+  return `<div class="week-item">
+    <div class="week-icon">
+      <span>${icon}</span>
+      <span class="week-icon-lbl">${label.substring(0,3)}</span>
+    </div>
+    <div>
+      <p class="week-item-text">${item||'—'}</p>
+      <p class="week-item-time">⏰ ${time}</p>
+    </div>
+  </div>`;
+}
+
+function submitFeedback() {
+  if (!currentUser) return;
+  const meal_type = document.getElementById('s-fb-meal').value;
+  const comment = document.getElementById('s-fb-comment').value.trim();
+  const rating = sRating;
+  const date = todayStr();
+
+  DB.feedbacks.push({
+    id: DB.nextFbId++,
+    user_id: currentUser.id,
+    student_name: currentUser.name,
+    meal_type, rating, comment, date
+  });
+  DB.save();
+
+  const msgEl = document.getElementById('s-fb-msg');
+  msgEl.className = 'alert alert-success';
+  msgEl.innerHTML = '<span class="dot dot-green"></span> Feedback submitted successfully!';
+  msgEl.style.display='flex';
+  document.getElementById('s-fb-comment').value='';
+  sRating=5; buildStars();
+  setTimeout(()=>msgEl.style.display='none',3000);
+}
+
+// ══════════════════════════════════════════════
+//  ADMIN DASHBOARD
+// ══════════════════════════════════════════════
+function loadAdminDashboard() {
+  aSetView('menu');
+}
+
+function aSetView(v, tabEl) {
+  document.querySelectorAll('.a-view').forEach(el=>el.style.display='none');
+  document.getElementById('a-'+v).style.display='block';
+  if (tabEl) {
+    document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+    tabEl.classList.add('active');
+  }
+  if (v==='menu') loadAdminMenus();
+  if (v==='feedback') loadAdminFeedback();
+}
+
+function loadAdminMenus() {
+  const today = todayStr();
+  // Auto-delete past
+  DB.menus = DB.menus.filter(m=>m.day>=today);
+  DB.save();
+
+  const menus = DB.menus.sort((a,b)=>a.day.localeCompare(b.day));
+  const listEl = document.getElementById('a-menu-list');
+  listEl.innerHTML='';
+  document.getElementById('a-menu-loading').style.display='none';
+
+  if (!menus.length) {
+    document.getElementById('a-menu-empty').style.display='block';
+    return;
+  }
+  document.getElementById('a-menu-empty').style.display='none';
+
+  menus.forEach(m=>{
+    const dayName = fmtDate(m.day,{weekday:'long'});
+    const shortDate = fmtDate(m.day,{month:'short',day:'numeric',year:'numeric'});
+    listEl.innerHTML += `
+      <div class="menu-entry">
+        <div class="menu-entry-head">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:4px;height:28px;border-radius:99px;background:linear-gradient(var(--primary),var(--accent))"></div>
+            <span style="font-family:var(--font-head);font-size:18px;font-weight:700">${dayName}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px">
+            <span style="font-size:13px;font-weight:700;color:var(--primary);background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.2);padding:5px 12px;border-radius:99px">${shortDate}</span>
+            <div class="action-row">
+              <button class="icon-btn" onclick="editMenu(${m.id})" title="Edit">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+              </button>
+              <button class="icon-btn del" onclick="deleteMenu(${m.id})" title="Delete">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-entry-body">
+          ${menuCellHTML('Breakfast',m.breakfast)}
+          ${menuCellHTML('Lunch',m.lunch)}
+          ${menuCellHTML('Snacks',m.snacks)}
+          ${menuCellHTML('Dinner',m.dinner)}
+        </div>
+      </div>`;
+  });
+}
+
+function menuCellHTML(label, val) {
+  return `<div class="menu-cell">
+    <div class="menu-cell-lbl">${label}</div>
+    <span style="font-size:14px;color:#cbd5e1">${val||'—'}</span>
+  </div>`;
+}
+
+function saveMenu() {
+  const id = document.getElementById('a-edit-id').value;
+  const day = document.getElementById('a-day').value;
+  const breakfast = document.getElementById('a-breakfast').value.trim();
+  const lunch = document.getElementById('a-lunch').value.trim();
+  const snacks = document.getElementById('a-snacks').value.trim();
+  const dinner = document.getElementById('a-dinner').value.trim();
+
+  if (!day) return;
+
+  const msgEl = document.getElementById('a-form-msg');
+  const msgTxt = document.getElementById('a-form-msg-text');
+
+  if (id) {
+    const idx = DB.menus.findIndex(m=>m.id===parseInt(id));
+    if (idx>=0) DB.menus[idx] = {...DB.menus[idx],day,breakfast,lunch,snacks,dinner};
+  } else {
+    const existing = DB.menus.find(m=>m.day===day);
+    if (existing) {
+      Object.assign(existing,{breakfast,lunch,snacks,dinner});
+    } else {
+      DB.menus.push({id:DB.nextMenuId++,day,breakfast,lunch,snacks,dinner});
+    }
+  }
+  DB.save();
+
+  // Reset form
+  document.getElementById('a-edit-id').value='';
+  document.getElementById('a-day').value='';
+  document.getElementById('a-breakfast').value='';
+  document.getElementById('a-lunch').value='';
+  document.getElementById('a-snacks').value='';
+  document.getElementById('a-dinner').value='';
+
+  msgTxt.textContent = 'Menu saved successfully!';
+  msgEl.style.display='flex';
+  setTimeout(()=>msgEl.style.display='none',3000);
+  loadAdminMenus();
+}
+
+function editMenu(id) {
+  const m = DB.menus.find(m=>m.id===id);
+  if (!m) return;
+  document.getElementById('a-edit-id').value = m.id;
+  document.getElementById('a-day').value = m.day;
+  document.getElementById('a-breakfast').value = m.breakfast;
+  document.getElementById('a-lunch').value = m.lunch;
+  document.getElementById('a-snacks').value = m.snacks;
+  document.getElementById('a-dinner').value = m.dinner;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function deleteMenu(id) {
+  if (!confirm('Are you sure you want to delete this menu?')) return;
+  DB.menus = DB.menus.filter(m=>m.id!==id);
+  DB.save();
+  loadAdminMenus();
+}
+
+function loadAdminFeedback() {
+  document.getElementById('a-fb-loading').style.display='none';
+  document.getElementById('a-fb-error').style.display='none';
+
+  const feedbacks = DB.feedbacks.sort((a,b)=>b.date.localeCompare(a.date));
+
+  if (!feedbacks.length) {
+    document.getElementById('a-fb-empty').style.display='block';
+    document.getElementById('a-fb-table').style.display='none';
+    return;
+  }
+  document.getElementById('a-fb-empty').style.display='none';
+  document.getElementById('a-fb-table').style.display='block';
+
+  const user = id => DB.users.find(u=>u.id===id);
+  document.getElementById('a-fb-body').innerHTML = feedbacks.map(f=>`
+    <tr>
+      <td style="color:var(--muted);font-weight:600">${new Date(f.date).toLocaleDateString()}</td>
+      <td style="font-weight:700">${f.student_name}</td>
+      <td><span class="meal-badge">${f.meal_type}</span></td>
+      <td>
+        <div style="display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.04);padding:4px 10px;border-radius:8px;border:1px solid var(--border)">
+          <span style="font-weight:800;font-size:13px;color:#facc15;margin-right:2px">${f.rating}</span>
+          <span style="color:#facc15;font-size:14px;letter-spacing:1px">${'★'.repeat(f.rating)}${'☆'.repeat(5-f.rating)}</span>
+        </div>
+      </td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${f.comment||''}">
+        ${f.comment||'<span style="color:var(--muted);font-style:italic">No comment</span>'}
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+//  RESPONSIVE ADMIN GRID
+// ══════════════════════════════════════════════
+function fixAdminGrid() {
+  const grid = document.getElementById('a-menu-grid');
+  if (!grid) return;
+  if (window.innerWidth < 800) {
+    grid.style.gridTemplateColumns = '1fr';
+  } else {
+    grid.style.gridTemplateColumns = '340px 1fr';
+  }
+}
+window.addEventListener('resize', fixAdminGrid);
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+DB.load();
+loadAuth();
+
+// If already logged in, redirect
+if (currentUser) {
+  if (currentUser.role==='admin') {
+    loadAdminDashboard();
+    showPage('page-admin');
+  } else {
+    loadStudentDashboard();
+    showPage('page-student');
+  }
+} else {
+  loadHome();
+}
+
+lucide.createIcons();
+fixAdminGrid();
+</script>
+</body>
+</html>
